@@ -6,6 +6,7 @@ const app = express();
 
 const authRoutes = require("./routes/auth.routes");
 const readingRoutes = require("./routes/reading.routes");
+const reportRoutes = require("./routes/report.routes");
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -13,6 +14,7 @@ app.use(express.json());
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/readings", readingRoutes);
+app.use("/api/reports", reportRoutes);
 // Test route
 app.get("/", (req, res) => {
   res.status(200).json({
