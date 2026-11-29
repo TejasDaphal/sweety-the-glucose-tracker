@@ -1,4 +1,3 @@
-
 const VALID_TIME_SLOTS = [
   "MORNING",
   "AFTER_BREAKFAST",
@@ -66,4 +65,3 @@ module.exports = {
   validateReading,
   VALID_TIME_SLOTS,
 };
-

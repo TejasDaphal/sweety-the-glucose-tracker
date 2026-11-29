@@ -133,9 +133,13 @@ describe("Glucose Reading API", () => {
   });
 
   test("should reject future reading dates", async () => {
-    const futureDate = new Date(Date.now() + 86400000)
-      .toISOString()
-      .slice(0, 10);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const year = tomorrow.getFullYear();
+    const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+    const day = String(tomorrow.getDate()).padStart(2, "0");
+    const futureDate = `${year}-${month}-${day}`;
 
     const response = await addReading(tokenOne, {
       readingDate: futureDate,

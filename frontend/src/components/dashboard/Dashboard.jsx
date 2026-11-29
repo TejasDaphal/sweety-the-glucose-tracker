@@ -167,31 +167,36 @@ function Dashboard() {
 
   return (
     <div style={{ padding: "30px", fontFamily: "Arial, sans-serif" }}>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "30px",
-        }}
-      >
-        <div>
-          <h1>Sweety - The Glucose Tracker</h1>
-          <p>Welcome, {user?.name || "User"}!</p>
-        </div>
+      <header className="dashboard-header">
+  <div className="dashboard-brand">
+    <span className="dashboard-logo">
+      <svg viewBox="0 0 24 24" width="25" height="25" fill="none">
+        <path d="M12 2.5C9.5 7 5 11.1 5 15.2a7 7 0 0 0 14 0C19 11.1 14.5 7 12 2.5Z" fill="#173F70"/>
+        <path d="M9 16a3 3 0 0 0 3 3" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    </span>
+    <span>Sweety</span>
+  </div>
 
-        <button onClick={logout}>Logout</button>
-      </header>
+  <h1 className="dashboard-title">The Glucose Tracker</h1>
 
-      <section>
-        <h2>Your Dashboard</h2>
-        <p>Track and manage your daily blood glucose readings.</p>
-      </section>
+  <div className="dashboard-user">
+    <p>Welcome, {user?.name || "User"}!</p>
+    <button onClick={logout}>Logout</button>
+  </div>
+</header>
 
-      <AddReadingForm onReadingAdded={fetchReadings} />
+      <div className="dashboard-top-layout">
+  <section className="dashboard-intro-card">
+    <h2>Your Dashboard</h2>
+    <p>Track and manage your daily blood glucose readings.</p>
+  </section>
+  <div className="dashboard-reading-form">
+    <AddReadingForm onReadingAdded={fetchReadings} />
+  </div>
+</div>
 
-      <Reports allReadings={readings} />
-
+      <div className="dashboard-final-layout">
       <section style={{ marginTop: "30px" }}>
         <h2>Recent Readings</h2>
 
@@ -225,7 +230,7 @@ function Dashboard() {
               </thead>
 
               <tbody>
-                {readings.map((reading) => (
+                {readings.slice(0, 5).map((reading) => (
                   <tr key={reading.id}>
                     {editingId === reading.id ? (
                       <>
@@ -320,6 +325,8 @@ function Dashboard() {
           </div>
         )}
       </section>
+      <Reports allReadings={readings} />
+      </div>
     </div>
   );
 }

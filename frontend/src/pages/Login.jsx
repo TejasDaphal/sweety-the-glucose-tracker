@@ -48,7 +48,15 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1>Sweety</h1>
+        <div className="auth-brand">
+  <span className="auth-logo">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+      <path d="M12 2.5C9.5 7 5 11.1 5 15.2a7 7 0 0 0 14 0C19 11.1 14.5 7 12 2.5Z" fill="#173F70"/>
+      <path d="M9 16a3 3 0 0 0 3 3" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>
+  </span>
+  <h1>Sweety</h1>
+</div>
         <p className="auth-subtitle">Your personal glucose tracker</p>
 
         <h2>Welcome Back!</h2>

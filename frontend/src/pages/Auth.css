@@ -112,3 +112,29 @@
 .auth-footer a:hover {
   text-decoration: underline;
 }
+
+/* Sweety login branding */
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.auth-logo {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+}
+
+.auth-brand h1 {
+  color: #173F70;
+  font-size: 32px;
+  margin: 0;
+}
