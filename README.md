@@ -1,6 +1,6 @@
 # Sweety – The Glucose Tracker
 
-A full-stack blood glucose tracking application that allows users to securely manage daily glucose readings and view daily, month-to-date, and previous-month reports.
+A full-stack blood glucose tracking application that allows users to securely manage daily glucose readings, monitor glucose trends, and view daily, month-to-date, and previous-month reports.
 
 ## Features
 
@@ -8,7 +8,7 @@ A full-stack blood glucose tracking application that allows users to securely ma
 - User registration and login
 - Password hashing using bcrypt
 - JWT-based authentication
-- Protected routes
+- Protected API routes
 - Users can access only their own glucose readings
 
 ### Glucose Reading Management
@@ -21,17 +21,18 @@ A full-stack blood glucose tracking application that allows users to securely ma
 - Glucose values must be whole numbers between 40 and 600 mg/dL
 - Only one reading per time slot per day
 - Maximum four readings per day
-- Future dates are not allowed
+- Future reading dates are not allowed
 
-### Reports
+### Reports and Visualizations
 - Daily glucose report
 - Month-to-date report
 - Previous-month report
 - Highest glucose value
 - Lowest glucose value
-- Average glucose value
+- Average glucose value, rounded to one decimal place
 - Total number of readings
 - Friendly empty states when no readings are available
+- Daily and month-wise glucose trend charts
 
 ## Technology Stack
 
@@ -43,7 +44,9 @@ A full-stack blood glucose tracking application that allows users to securely ma
 | ORM | Prisma |
 | Authentication | JWT, bcrypt |
 | API communication | Axios |
-| Version control | Git, GitHub |
+| Charts | Recharts |
+| Testing | Jest, Supertest |
+| Version Control | Git, GitHub |
 
 ## Project Structure
 
@@ -54,6 +57,8 @@ sweety-glucose-tracker/
 │   ├── prisma/
 │   │   ├── migrations/
 │   │   └── seed.js
+│   ├── scripts/
+│   │   └── test-db-deploy.js
 │   ├── src/
 │   │   ├── config/
 │   │   ├── controllers/
@@ -62,6 +67,12 @@ sweety-glucose-tracker/
 │   │   ├── validators/
 │   │   ├── app.js
 │   │   └── server.js
+│   ├── tests/
+│   │   ├── auth.test.js
+│   │   ├── load-test-env.js
+│   │   ├── reading.test.js
+│   │   └── report.test.js
+│   ├── jest.config.js
 │   ├── .env.example
 │   └── package.json
 │
@@ -106,6 +117,8 @@ Create a PostgreSQL database named:
 CREATE DATABASE sweety_db;
 ```
 
+Make sure PostgreSQL is running.
+
 ### 3. Configure the backend
 
 Open a terminal in the backend directory:
@@ -115,7 +128,7 @@ cd backend
 npm ci
 ```
 
-Create a `.env` file by copying `.env.example`.
+Create a `.env` file using `.env.example`.
 
 Configure the following variables:
 
@@ -138,6 +151,8 @@ npx prisma generate
 ```
 
 ### 5. Seed demo data
+
+Run:
 
 ```bash
 npm run seed
@@ -162,7 +177,7 @@ Backend runs at:
 
 ### 7. Configure the frontend
 
-Open a second terminal:
+Open a second terminal from the project root:
 
 ```bash
 cd frontend
@@ -170,6 +185,8 @@ npm ci
 ```
 
 Create a `.env` file in the frontend directory using `.env.example`.
+
+Configure:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
@@ -189,7 +206,7 @@ Open the frontend URL in your browser.
 
 ## API Endpoints
 
-All protected endpoints require a JWT access token in the Authorization header:
+Protected endpoints require a JWT access token in the Authorization header:
 
 ```text
 Authorization: Bearer <token>
@@ -208,7 +225,7 @@ Authorization: Bearer <token>
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/readings` | Add a glucose reading |
-| GET | `/api/readings` | Get the user's readings |
+| GET | `/api/readings` | Get the authenticated user's readings |
 | PUT | `/api/readings/:id` | Update a reading |
 | DELETE | `/api/readings/:id` | Delete a reading |
 
@@ -233,26 +250,50 @@ The monthly endpoint accepts a reference month and returns the entire preceding 
 
 ## Testing
 
-The application has been manually tested for:
+The backend automated test suite uses Jest and Supertest.
 
-- User registration and login
-- Authentication and protected routes
-- Adding glucose readings
-- Editing and deleting readings
-- Reading validation and duplicate-slot restrictions
-- Daily, month-to-date, and previous-month reports
-- Empty report states
-- Frontend production build and lint checks
+It contains **30 automated tests across three test suites**:
 
-To run the frontend checks:
+- Authentication tests
+- Glucose reading API tests
+- Glucose report API tests
+
+### Configure the test database
+
+Create a separate PostgreSQL database named:
+
+```sql
+CREATE DATABASE sweety_test_db;
+```
+
+Create `backend/.env.test` using your backend `.env` as a template. Configure its `DATABASE_URL` to point to `sweety_test_db`, not `sweety_db`.
+
+Use a separate test JWT secret. Do not commit `.env.test` to Git.
+
+From the backend directory, deploy migrations to the test database:
 
 ```bash
-cd frontend
+npm run test:db:deploy
+```
+
+Run the backend automated tests:
+
+```bash
+npm test
+```
+
+The test setup checks that the configured database is `sweety_test_db` before running the suite.
+
+### Frontend checks
+
+From the frontend directory:
+
+```bash
 npm run lint
 npm run build
 ```
 
-Backend API behavior has been manually tested. An automated backend test suite is not yet included.
+The backend test suite, frontend lint, and production build have been successfully verified during development.
 
 ## Security
 
@@ -260,18 +301,31 @@ Backend API behavior has been manually tested. An automated backend test suite i
 - JWT authentication protects private API endpoints.
 - Database queries are scoped to the authenticated user.
 - Environment files containing secrets are excluded from Git.
+- Automated tests use a separate test database to avoid affecting development data.
+
+## Screenshots
+
+Add screenshots of the following application screens to the `screenshots/` directory:
+
+- Login page
+- Signup page
+- Glucose dashboard
+- Add glucose reading form
+- Daily and monthly reports
+- Glucose trend charts
 
 ## Notes and Future Improvements
 
-- Add automated backend and frontend tests.
 - Add pagination for glucose reading history.
-- Add graphical glucose trends and charts.
 - Improve report export functionality.
 - Add Docker-based deployment.
 - Add reminder notifications for glucose readings.
+- Add additional automated frontend tests.
 
 ## Author
 
 **Tejas Daphal**
 
-GitHub: [TejasDaphal](https://github.com/TejasDaphal)
+GitHub: https://github.com/TejasDaphal
+
+Repository: https://github.com/TejasDaphal/sweety-the-glucose-tracker
