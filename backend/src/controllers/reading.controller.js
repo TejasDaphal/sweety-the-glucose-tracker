@@ -1,4 +1,3 @@
-
 const prisma = require("../config/prisma");
 const { validateReading } = require("../validators/reading.validator");
 
@@ -8,6 +7,14 @@ const SLOT_LABELS = {
   AFTER_LUNCH: "After lunch",
   AFTER_DINNER: "After dinner",
 };
+
+// Generate grammatically correct duplicate-slot message
+function getDuplicateMessage(timeSlot) {
+  const label = SLOT_LABELS[timeSlot];
+  const article = label && /^[aeiou]/i.test(label) ? "an" : "a";
+
+  return `You already have ${article} ${label} reading for this date.`;
+}
 
 // Convert YYYY-MM-DD into a UTC date
 function toDatabaseDate(dateString) {
@@ -69,7 +76,7 @@ async function createReading(req, res) {
     if (existingReading) {
       return res.status(409).json({
         success: false,
-        message: `You already have a ${SLOT_LABELS[timeSlot]} reading for this date.`,
+        message: getDuplicateMessage(timeSlot),
       });
     }
 
@@ -207,7 +214,7 @@ async function updateReading(req, res) {
     if (duplicateReading) {
       return res.status(409).json({
         success: false,
-        message: `You already have a ${SLOT_LABELS[timeSlot]} reading for this date.`,
+        message: getDuplicateMessage(timeSlot),
       });
     }
 
