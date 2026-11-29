@@ -23,7 +23,6 @@ function Dashboard() {
 
   const [saving, setSaving] = useState(false);
 
-  // Fetch readings belonging to the logged-in user
   const fetchReadings = useCallback(async () => {
     try {
       const response = await api.get("/readings");
@@ -40,13 +39,11 @@ function Dashboard() {
     }
   }, []);
 
-  // Load readings when the dashboard mounts
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReadings();
   }, [fetchReadings]);
 
-  // Format database time slots
   const formatSlot = (slot) => {
     const labels = {
       MORNING: "Morning (Fasting)",
@@ -58,12 +55,10 @@ function Dashboard() {
     return labels[slot] || slot;
   };
 
-  // Format reading date
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString();
   };
 
-  // Start editing a reading
   const startEditing = (reading) => {
     setError("");
     setSuccess("");
@@ -76,7 +71,6 @@ function Dashboard() {
     });
   };
 
-  // Cancel editing
   const cancelEditing = () => {
     setEditingId(null);
 
@@ -87,7 +81,6 @@ function Dashboard() {
     });
   };
 
-  // Handle edit form changes
   const handleEditChange = (event) => {
     const { name, value } = event.target;
 
@@ -97,7 +90,6 @@ function Dashboard() {
     }));
   };
 
-  // Update a reading
   const handleUpdate = async (event) => {
     event.preventDefault();
 
@@ -141,7 +133,6 @@ function Dashboard() {
     }
   };
 
-  // Delete a reading
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this glucose reading?"
@@ -176,7 +167,6 @@ function Dashboard() {
 
   return (
     <div style={{ padding: "30px", fontFamily: "Arial, sans-serif" }}>
-      {/* Dashboard Header */}
       <header
         style={{
           display: "flex",
@@ -193,19 +183,15 @@ function Dashboard() {
         <button onClick={logout}>Logout</button>
       </header>
 
-      {/* Dashboard Introduction */}
       <section>
         <h2>Your Dashboard</h2>
         <p>Track and manage your daily blood glucose readings.</p>
       </section>
 
-      {/* Add Glucose Reading */}
       <AddReadingForm onReadingAdded={fetchReadings} />
 
-      {/* Glucose Reports */}
-      <Reports />
+      <Reports allReadings={readings} />
 
-      {/* Recent Readings */}
       <section style={{ marginTop: "30px" }}>
         <h2>Recent Readings</h2>
 

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import GlucoseTrendChart from "./GlucoseTrendChart";
 import "./Reports.css";
 
 function getToday() {
@@ -15,7 +16,9 @@ function getToday() {
 function formatDate(dateString) {
   if (!dateString) return "—";
 
-  const [year, month, day] = String(dateString).slice(0, 10).split("-");
+  const [year, month, day] = String(dateString)
+    .slice(0, 10)
+    .split("-");
 
   return new Date(
     Number(year),
@@ -35,7 +38,7 @@ function formatSlot(slot) {
   return labels[slot] || slot;
 }
 
-function Reports() {
+function Reports({ allReadings = [] }) {
   const [reportType, setReportType] = useState("daily");
   const [selectedDate, setSelectedDate] = useState(getToday());
   const [selectedMonth, setSelectedMonth] = useState(
@@ -99,8 +102,14 @@ function Reports() {
   const readings = report?.readings || [];
 
   const getReportTitle = () => {
-    if (reportType === "daily") return "Daily Report";
-    if (reportType === "month-to-date") return "Month-to-Date Report";
+    if (reportType === "daily") {
+      return "Daily Report";
+    }
+
+    if (reportType === "month-to-date") {
+      return "Month-to-Date Report";
+    }
+
     return "Previous Month Report";
   };
 
@@ -121,7 +130,9 @@ function Reports() {
       <div className="reports-heading">
         <div>
           <h2>Glucose Reports</h2>
-          <p>Understand your glucose readings through reports.</p>
+          <p>
+            Understand your glucose readings through reports.
+          </p>
         </div>
       </div>
 
@@ -134,7 +145,9 @@ function Reports() {
         </button>
 
         <button
-          className={reportType === "month-to-date" ? "active" : ""}
+          className={
+            reportType === "month-to-date" ? "active" : ""
+          }
           onClick={() => setReportType("month-to-date")}
         >
           Month to Date
@@ -154,37 +167,51 @@ function Reports() {
             <label htmlFor="reportMonth">
               Select reference month
             </label>
+
             <input
               id="reportMonth"
               type="month"
               value={selectedMonth}
               max={getToday().slice(0, 7)}
-              onChange={(event) => setSelectedMonth(event.target.value)}
+              onChange={(event) =>
+                setSelectedMonth(event.target.value)
+              }
             />
+
             <small>
-              The report displays the complete month before your selection.
+              The report displays the complete month before your
+              selection.
             </small>
           </div>
         ) : (
           <div>
-            <label htmlFor="reportDate">Select date</label>
+            <label htmlFor="reportDate">
+              Select date
+            </label>
+
             <input
               id="reportDate"
               type="date"
               value={selectedDate}
               max={getToday()}
-              onChange={(event) => setSelectedDate(event.target.value)}
+              onChange={(event) =>
+                setSelectedDate(event.target.value)
+              }
             />
           </div>
         )}
       </div>
 
       {loading && (
-        <p className="report-status">Loading report...</p>
+        <p className="report-status">
+          Loading report...
+        </p>
       )}
 
       {error && (
-        <p className="report-error">{error}</p>
+        <p className="report-error">
+          {error}
+        </p>
       )}
 
       {!loading && !error && report && (
@@ -228,6 +255,11 @@ function Reports() {
             </div>
           </div>
 
+          <GlucoseTrendChart
+            readings={readings}
+            allReadings={allReadings}
+          />
+
           <div className="report-readings">
             <h3>Reading Details</h3>
 
@@ -250,8 +282,14 @@ function Reports() {
                   <tbody>
                     {readings.map((reading) => (
                       <tr key={reading.id}>
-                        <td>{formatDate(reading.readingDate)}</td>
-                        <td>{formatSlot(reading.timeSlot)}</td>
+                        <td>
+                          {formatDate(reading.readingDate)}
+                        </td>
+
+                        <td>
+                          {formatSlot(reading.timeSlot)}
+                        </td>
+
                         <td>{reading.glucoseValue}</td>
                       </tr>
                     ))}
