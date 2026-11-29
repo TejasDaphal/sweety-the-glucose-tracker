@@ -1,6 +1,6 @@
-
 import { useState } from "react";
 import api from "../../api/axios";
+import "./AddReadingForm.css";
 
 function AddReadingForm({ onReadingAdded }) {
   const getToday = () => {
@@ -18,6 +18,29 @@ function AddReadingForm({ onReadingAdded }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const timeSlots = [
+    {
+      value: "MORNING",
+      label: "Morning (Fasting)",
+      icon: "🌅",
+    },
+    {
+      value: "AFTER_BREAKFAST",
+      label: "After breakfast",
+      icon: "🍳",
+    },
+    {
+      value: "AFTER_LUNCH",
+      label: "After lunch",
+      icon: "☀️",
+    },
+    {
+      value: "AFTER_DINNER",
+      label: "After dinner",
+      icon: "🌙",
+    },
+  ];
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -55,7 +78,7 @@ function AddReadingForm({ onReadingAdded }) {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to add glucose reading. Please try again."
+          "Unable to add glucose reading. Please try again."
       );
     } finally {
       setLoading(false);
@@ -63,12 +86,22 @@ function AddReadingForm({ onReadingAdded }) {
   };
 
   return (
-    <section>
-      <h2>Add Glucose Reading</h2>
-
-      <form onSubmit={handleSubmit}>
+    <section className="add-reading-section">
+      <div className="add-reading-heading">
         <div>
+          <h2>Add Glucose Reading</h2>
+          <p>Record and monitor your daily glucose levels.</p>
+        </div>
+
+        <div className="reading-heading-icon" aria-hidden="true">
+          💧
+        </div>
+      </div>
+
+      <form className="add-reading-form" onSubmit={handleSubmit}>
+        <div className="reading-field">
           <label htmlFor="readingDate">Reading Date</label>
+
           <input
             id="readingDate"
             type="date"
@@ -79,43 +112,80 @@ function AddReadingForm({ onReadingAdded }) {
           />
         </div>
 
-        <div>
-          <label htmlFor="timeSlot">Time Slot</label>
-          <select
-            id="timeSlot"
-            value={timeSlot}
-            onChange={(event) => setTimeSlot(event.target.value)}
-            required
+        <div className="reading-field">
+          <span className="reading-field-label">Select Time Slot</span>
+
+          <div className="reading-slot-grid">
+            {timeSlots.map((slot) => (
+              <button
+                key={slot.value}
+                type="button"
+                className={`reading-slot-option ${
+                  timeSlot === slot.value ? "selected" : ""
+                }`}
+                onClick={() => setTimeSlot(slot.value)}
+                aria-pressed={timeSlot === slot.value}
+              >
+                <span className="slot-icon" aria-hidden="true">
+                  {slot.icon}
+                </span>
+
+                <span className="slot-name">{slot.label}</span>
+
+                {timeSlot === slot.value && (
+                  <span className="slot-check" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="reading-field">
+          <label htmlFor="glucoseValue">Glucose Value</label>
+
+          <div className="glucose-input-wrapper">
+            <input
+              id="glucoseValue"
+              type="number"
+              min="40"
+              max="600"
+              step="1"
+              value={glucoseValue}
+              onChange={(event) => setGlucoseValue(event.target.value)}
+              placeholder="Enter glucose value"
+              required
+            />
+
+            <span className="glucose-unit">mg/dL</span>
+          </div>
+
+          <small>Enter a whole number between 40 and 600 mg/dL.</small>
+        </div>
+
+        {error && (
+          <div className="reading-form-message reading-form-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div
+            className="reading-form-message reading-form-success"
+            role="status"
           >
-            <option value="MORNING">Morning (Fasting)</option>
-            <option value="AFTER_BREAKFAST">After breakfast</option>
-            <option value="AFTER_LUNCH">After lunch</option>
-            <option value="AFTER_DINNER">After dinner</option>
-          </select>
-        </div>
+            {success}
+          </div>
+        )}
 
-        <div>
-          <label htmlFor="glucoseValue">
-            Glucose Value (mg/dL)
-          </label>
-          <input
-            id="glucoseValue"
-            type="number"
-            min="40"
-            max="600"
-            step="1"
-            value={glucoseValue}
-            onChange={(event) => setGlucoseValue(event.target.value)}
-            placeholder="Enter value (40–600)"
-            required
-          />
-        </div>
-
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        {success && <p style={{ color: "green" }}>{success}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Saving..." : "Add Reading"}
+        <button
+          type="submit"
+          className="add-reading-button"
+          disabled={loading}
+        >
+          <span aria-hidden="true">＋</span>
+          {loading ? "Saving Reading..." : "Add Reading"}
         </button>
       </form>
     </section>

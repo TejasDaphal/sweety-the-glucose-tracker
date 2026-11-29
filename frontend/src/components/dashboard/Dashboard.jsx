@@ -1,8 +1,9 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import api from "../../api/axios";
 import AddReadingForm from "./AddReadingForm";
+import Reports from "./Reports";
 
 function Dashboard() {
   const { user, logout } = useAuth();
@@ -13,6 +14,7 @@ function Dashboard() {
   const [success, setSuccess] = useState("");
 
   const [editingId, setEditingId] = useState(null);
+
   const [editForm, setEditForm] = useState({
     readingDate: "",
     timeSlot: "MORNING",
@@ -21,24 +23,30 @@ function Dashboard() {
 
   const [saving, setSaving] = useState(false);
 
+  // Fetch readings belonging to the logged-in user
   const fetchReadings = useCallback(async () => {
     try {
-      setError("");
       const response = await api.get("/readings");
+
+      setError("");
       setReadings(response.data.readings || []);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to fetch glucose readings."
+        err.response?.data?.message ||
+          "Unable to fetch glucose readings."
       );
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // Load readings when the dashboard mounts
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReadings();
   }, [fetchReadings]);
 
+  // Format database time slots
   const formatSlot = (slot) => {
     const labels = {
       MORNING: "Morning (Fasting)",
@@ -50,10 +58,12 @@ function Dashboard() {
     return labels[slot] || slot;
   };
 
+  // Format reading date
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString();
   };
 
+  // Start editing a reading
   const startEditing = (reading) => {
     setError("");
     setSuccess("");
@@ -66,8 +76,10 @@ function Dashboard() {
     });
   };
 
+  // Cancel editing
   const cancelEditing = () => {
     setEditingId(null);
+
     setEditForm({
       readingDate: "",
       timeSlot: "MORNING",
@@ -75,6 +87,7 @@ function Dashboard() {
     });
   };
 
+  // Handle edit form changes
   const handleEditChange = (event) => {
     const { name, value } = event.target;
 
@@ -84,6 +97,7 @@ function Dashboard() {
     }));
   };
 
+  // Update a reading
   const handleUpdate = async (event) => {
     event.preventDefault();
 
@@ -111,18 +125,23 @@ function Dashboard() {
         glucoseValue: value,
       });
 
-      setSuccess(response.data.message || "Reading updated successfully.");
+      setSuccess(
+        response.data.message || "Reading updated successfully."
+      );
+
       cancelEditing();
       await fetchReadings();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to update glucose reading."
+        err.response?.data?.message ||
+          "Unable to update glucose reading."
       );
     } finally {
       setSaving(false);
     }
   };
 
+  // Delete a reading
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this glucose reading?"
@@ -138,7 +157,9 @@ function Dashboard() {
 
       const response = await api.delete(`/readings/${id}`);
 
-      setSuccess(response.data.message || "Reading deleted successfully.");
+      setSuccess(
+        response.data.message || "Reading deleted successfully."
+      );
 
       if (editingId === id) {
         cancelEditing();
@@ -147,13 +168,15 @@ function Dashboard() {
       await fetchReadings();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to delete glucose reading."
+        err.response?.data?.message ||
+          "Unable to delete glucose reading."
       );
     }
   };
 
   return (
     <div style={{ padding: "30px", fontFamily: "Arial, sans-serif" }}>
+      {/* Dashboard Header */}
       <header
         style={{
           display: "flex",
@@ -163,20 +186,26 @@ function Dashboard() {
         }}
       >
         <div>
-          <h1>Sweety – The Glucose Tracker</h1>
+          <h1>Sweety - The Glucose Tracker</h1>
           <p>Welcome, {user?.name || "User"}!</p>
         </div>
 
         <button onClick={logout}>Logout</button>
       </header>
 
+      {/* Dashboard Introduction */}
       <section>
         <h2>Your Dashboard</h2>
         <p>Track and manage your daily blood glucose readings.</p>
       </section>
 
+      {/* Add Glucose Reading */}
       <AddReadingForm onReadingAdded={fetchReadings} />
 
+      {/* Glucose Reports */}
+      <Reports />
+
+      {/* Recent Readings */}
       <section style={{ marginTop: "30px" }}>
         <h2>Recent Readings</h2>
 
@@ -195,7 +224,10 @@ function Dashboard() {
               border="1"
               cellPadding="10"
               cellSpacing="0"
-              style={{ width: "100%", borderCollapse: "collapse" }}
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+              }}
             >
               <thead>
                 <tr>
@@ -228,12 +260,18 @@ function Dashboard() {
                             value={editForm.timeSlot}
                             onChange={handleEditChange}
                           >
-                            <option value="MORNING">Morning (Fasting)</option>
+                            <option value="MORNING">
+                              Morning (Fasting)
+                            </option>
                             <option value="AFTER_BREAKFAST">
                               After breakfast
                             </option>
-                            <option value="AFTER_LUNCH">After lunch</option>
-                            <option value="AFTER_DINNER">After dinner</option>
+                            <option value="AFTER_LUNCH">
+                              After lunch
+                            </option>
+                            <option value="AFTER_DINNER">
+                              After dinner
+                            </option>
                           </select>
                         </td>
 
@@ -251,7 +289,10 @@ function Dashboard() {
                         </td>
 
                         <td>
-                          <button onClick={handleUpdate} disabled={saving}>
+                          <button
+                            onClick={handleUpdate}
+                            disabled={saving}
+                          >
                             {saving ? "Saving..." : "Save"}
                           </button>
 
@@ -271,7 +312,9 @@ function Dashboard() {
                         <td>{reading.glucoseValue}</td>
 
                         <td>
-                          <button onClick={() => startEditing(reading)}>
+                          <button
+                            onClick={() => startEditing(reading)}
+                          >
                             Edit
                           </button>
 
