@@ -325,14 +325,25 @@ The backend test suite, frontend lint, and production build have been successful
 
 ### Screenshot 7
 ![Screenshot 7](screenshots/7.png)
-## Notes and Future Improvements
+## Notes
+
+### Assumptions
+
+- All glucose readings are recorded in mg/dL.
+- The application supports four fixed daily reading slots: Morning (Fasting), After breakfast, After lunch, and After dinner.
+- Only one reading is allowed per slot per date, with a maximum of four readings per day.
+- Glucose values must be whole numbers between 40 and 600 mg/dL.
+- Month-to-date reports cover the first day of the selected month through the selected date.
+- Monthly reports display the previous complete calendar month.
+- Seeded demo readings are sample data for demonstration and testing purposes only.
+
+### Future Improvements
 
 - Add pagination for glucose reading history.
 - Improve report export functionality.
 - Add Docker-based deployment.
 - Add reminder notifications for glucose readings.
 - Add additional automated frontend tests.
-
 ## Author
 
 **Tejas Daphal**
