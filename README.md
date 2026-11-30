@@ -305,15 +305,26 @@ The backend test suite, frontend lint, and production build have been successful
 
 ## Screenshots
 
-Add screenshots of the following application screens to the `screenshots/` directory:
+### Screenshot 1
+![Screenshot 1](screenshots/1.png)
 
-- Login page
-- Signup page
-- Glucose dashboard
-- Add glucose reading form
-- Daily and monthly reports
-- Glucose trend charts
+### Screenshot 2
+![Screenshot 2](screenshots/2.png)
 
+### Screenshot 3
+![Screenshot 3](screenshots/3.png)
+
+### Screenshot 4
+![Screenshot 4](screenshots/4.png)
+
+### Screenshot 5
+![Screenshot 5](screenshots/5.png)
+
+### Screenshot 6
+![Screenshot 6](screenshots/6.png)
+
+### Screenshot 7
+![Screenshot 7](screenshots/7.png)
 ## Notes and Future Improvements
 
 - Add pagination for glucose reading history.
